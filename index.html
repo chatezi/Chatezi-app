@@ -1,37 +1,67 @@
 <!DOCTYPE html>
 <html>
 <head>
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chatezi</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-body{font-family:Arial;margin:0;background:#f4f4ff}
-header{background:linear-gradient(90deg,#7b2ff7,#00c6ff,#00e676);color:white;padding:18px;font-size:24px;font-weight:bold}
-.chat{background:white;padding:15px;margin:10px;border-radius:15px}
-button{background:linear-gradient(90deg,#7b2ff7,#00e676);color:white;border:0;padding:12px 18px;border-radius:25px;font-weight:bold}
-input{padding:12px;width:65%;border-radius:25px;border:1px solid #ccc}
-#msgs{padding:15px;height:300px;overflow:auto}
-.me{background:#7b2ff7;color:white;padding:10px;border-radius:15px;margin:5px;text-align:right}
-.them{background:white;padding:10px;border-radius:15px;margin:5px}
+body{margin:0;font-family:Arial;background:#e9f7ee}
+header{background:linear-gradient(90deg,#6a11cb,#2575fc,#00c853);color:white;padding:18px;font-size:28px;font-weight:bold}
+#messages{height:72vh;overflow-y:auto;padding:15px}
+.msg{background:white;padding:10px 14px;border-radius:15px;margin:8px 0;max-width:80%;box-shadow:0 1px 3px #ccc}
+.me{background:#c8f7dc;margin-left:auto}
+.name{font-weight:bold;color:#6a11cb;font-size:13px}
+#bar{display:flex;padding:10px;background:white;position:fixed;bottom:0;left:0;right:0}
+#text{flex:1;padding:14px;border-radius:25px;border:1px solid #ccc;font-size:16px}
+button{background:#00c853;color:white;border:0;border-radius:25px;padding:0 22px;margin-left:8px;font-size:16px}
 </style>
 </head>
 <body>
-<header>💬 Chatezi<br><small style="font-size:14px">Chat Easy</small></header>
-<div id="home">
-<div class="chat" onclick="openChat('Thandi')"><b>Thandi</b><br>Hey! Are we still on for today?</div>
-<div class="chat" onclick="openChat('Weekend Plans')"><b>Weekend Plans 👥</b><br>Sipho: Lets meet at 2pm</div>
-<div style="text-align:center"><button onclick="createGroup()">+ Create Group</button></div>
-</div>
-<div id="room" style="display:none">
-<h3 id="title" style="padding-left:15px"></h3>
-<div id="msgs"><div class="them">Hi 👋 Welcome to Chatezi!</div></div>
-<div style="padding:10px"><input id="txt" placeholder="Type a message..."> <button onclick="send()">Send</button></div>
-<button onclick="back()" style="margin-left:15px">Back</button>
+<header>💬 Chatezi</header>
+<div id="messages"></div>
+<div id="bar">
+<input id="text" placeholder="Type a message...">
+<button onclick="send()">Send</button>
 </div>
 <script>
-function openChat(n){home.style.display='none';room.style.display='block';title.innerText=n}
-function back(){home.style.display='block';room.style.display='none'}
-function send(){let t=txt.value;if(!t)return;msgs.innerHTML+='<div class="me">'+t+'</div>';txt.value='';setTimeout(()=>msgs.innerHTML+='<div class="them">Nice! 😊</div>',800)}
-function createGroup(){let n=prompt('Group name?');if(n)alert('Group '+n+' created!')}
+const db = supabase.createClient(
+"https://grgjlgwmxxeaqrqxerwq.supabase.co",
+"sb_publishable_i9u8tP4qFf0nTzybWVJg6A_1d5udbCb"
+);
+let myName = localStorage.getItem("name");
+if(!myName){
+  myName = prompt("Your name?") || "Guest";
+  localStorage.setItem("name", myName);
+}
+function show(m){
+  let d=document.createElement("div");
+  d.className="msg"+(m.sender===myName?" me":"");
+  d.innerHTML='<div class="name"></div><div></div>';
+  d.children[0].textContent=m.sender;
+  d.children[1].textContent=m.text;
+  document.getElementById("messages").appendChild(d);
+  window.scrollTo(0,document.body.scrollHeight);
+  document.getElementById("messages").scrollTop=999999;
+}
+async function load(){
+  let {data,error}=await db.from("messages").select("*").eq("room","general").order("created_at");
+  if(error){alert(error.message);return;}
+  data.forEach(show);
+}
+async function send(){
+  let t=document.getElementById("text");
+  if(!t.value.trim())return;
+  let {error}=await db.from("messages").insert({room:"general",sender:myName,text:t.value});
+  if(error)alert(error.message);
+  t.value="";
+}
+document.getElementById("text").addEventListener("keydown",e=>{
+  if(e.key==="Enter")send();
+});
+load();
+db.channel("chat")
+.on("postgres_changes",{event:"INSERT",schema:"public",table:"messages"},p=>show(p.new))
+.subscribe();
 </script>
 </body>
 </html>
