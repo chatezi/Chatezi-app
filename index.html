@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chatezi</title>
+<style>
+body{font-family:Arial;margin:0;background:#f4f4ff}
+header{background:linear-gradient(90deg,#7b2ff7,#00c6ff,#00e676);color:white;padding:18px;font-size:24px;font-weight:bold}
+.chat{background:white;padding:15px;margin:10px;border-radius:15px}
+button{background:linear-gradient(90deg,#7b2ff7,#00e676);color:white;border:0;padding:12px 18px;border-radius:25px;font-weight:bold}
+input{padding:12px;width:65%;border-radius:25px;border:1px solid #ccc}
+#msgs{padding:15px;height:300px;overflow:auto}
+.me{background:#7b2ff7;color:white;padding:10px;border-radius:15px;margin:5px;text-align:right}
+.them{background:white;padding:10px;border-radius:15px;margin:5px}
+</style>
+</head>
+<body>
+<header>💬 Chatezi<br><small style="font-size:14px">Chat Easy</small></header>
+<div id="home">
+<div class="chat" onclick="openChat('Thandi')"><b>Thandi</b><br>Hey! Are we still on for today?</div>
+<div class="chat" onclick="openChat('Weekend Plans')"><b>Weekend Plans 👥</b><br>Sipho: Lets meet at 2pm</div>
+<div style="text-align:center"><button onclick="createGroup()">+ Create Group</button></div>
+</div>
+<div id="room" style="display:none">
+<h3 id="title" style="padding-left:15px"></h3>
+<div id="msgs"><div class="them">Hi 👋 Welcome to Chatezi!</div></div>
+<div style="padding:10px"><input id="txt" placeholder="Type a message..."> <button onclick="send()">Send</button></div>
+<button onclick="back()" style="margin-left:15px">Back</button>
+</div>
+<script>
+function openChat(n){home.style.display='none';room.style.display='block';title.innerText=n}
+function back(){home.style.display='block';room.style.display='none'}
+function send(){let t=txt.value;if(!t)return;msgs.innerHTML+='<div class="me">'+t+'</div>';txt.value='';setTimeout(()=>msgs.innerHTML+='<div class="them">Nice! 😊</div>',800)}
+function createGroup(){let n=prompt('Group name?');if(n)alert('Group '+n+' created!')}
+</script>
+</body>
+</html>
